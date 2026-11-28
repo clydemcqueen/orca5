@@ -20,6 +20,11 @@ install(
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(
+    test_aux_command
+    test/test_aux_command.py
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+  )
+  ament_add_pytest_test(
     test_pose
     test/test_pose.py
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
