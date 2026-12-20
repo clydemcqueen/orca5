@@ -56,10 +56,10 @@ ArduSub will initialize and start sending MAVLink messages to the SLAM bridge no
 In response, the bridge node will start sending visual odometry messages to ArduSub.
 Wait for these messages from mavproxy:
 ~~~
-AP: EKF3 IMU0 is using external nav data
-AP: EKF3 IMU0 initial pos NED = 0.0,0.0,0.1 (m)
-AP: EKF3 IMU1 is using external nav data
-AP: EKF3 IMU1 initial pos NED = 0.0,0.0,0.1 (m)
+AP: EKF3 IMU0 started relative aiding
+AP: EKF3 IMU1 started relative aiding
+AP: EKF3 IMU1 fusing odometry
+AP: EKF3 IMU0 fusing odometry
 ~~~
 
 Mavproxy is interactive, so we can execute commands. Arm the motors:
@@ -104,6 +104,12 @@ waypoint 5
 AP: Reached command #5
 ~~~
 
+You can safely ignore these messages in the demo:
+~~~
+Failed to download /SRTM3/filelist_python : 'utf-8' codec can't decode byte 0x80 in position 0: invalid start byte
+AP: DDS: No ping response, exiting
+~~~
+
 ## Tests
 
 Build the docker image, run it, and run tests in the container:
@@ -118,11 +124,19 @@ cd docker
 This is presented as a simple end-to-end [Gazebo](https://gazebosim.org/home) simulation.
 There has been some testing on real hardware, but it is still early days.
 
-ORB_SLAM3 provides a `MonocularIMU` mode, but Orca5 currently uses the simpler `Monocular` mode with a down-facing
-rangefinder like the [BlueRobotics Ping Sonar](https://www.bluerobotics.com) to provide scale.
-
 ## Tags and ArduSub Versions
 
 * v1: tested with ArduSub at b7ace6c6 (pre-4.7)
 * v2: tested with ArduSub at e5e97094 (during 4.7 release cycle, includes a SIM_JSON fix)
 * v3: tested with ArduSub at 383331ff (4.7.2-beta.1 on the ArduPilot-4.7 branch). The simulation also requires a patch for the SIM_JSON fix; see the Dockerfile.
+
+## Experiment: mono_imu
+
+I am experimenting with the ORB_SLAM3 monocular-imu mode, both in Gazebo and with real hardware. To try this in Gazebo, add these options:
+
+~~~
+ros2 launch orca_bringup sim.launch.py enable_dds:=True mono_imu:=True
+~~~
+
+The initial motion of the ROV in Gazebo may not be enough to get a SLAM lock.
+You can take control using `rc` commands or a GCS with a joystick if you need more motion.

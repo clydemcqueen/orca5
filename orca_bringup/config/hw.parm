@@ -36,7 +36,23 @@ VISO_DELAY_MS 100
 
 # TODO tune PSC_D_ACC_* values to stiffen up response
 
-# Roll rate damping can cause 12 Hz chatter, disable it for dive9
-ATC_RAT_RLL_D 0
-ATC_RAT_RLL_P 0
-ATC_RAT_RLL_I 0
+# Roll rate damping can cause 12 Hz chatter on 6-thruster build
+# Leave these as-is for 8-thruster build
+# ATC_RAT_RLL_D 0
+# ATC_RAT_RLL_P 0
+# ATC_RAT_RLL_I 0
+
+# Enable ArduPilot DDS client to topside (192.168.2.1:2019)
+DDS_ENABLE 1
+DDS_IP0 192
+DDS_IP1 168
+DDS_IP2 2
+DDS_IP3 1
+DDS_UDP_PORT 2019
+DDS_MAX_RETRY 0
+
+# orca5_1 and topside are using chrony to sync time; force ArduSub to use hardware time
+BRD_RTC_TYPES 4
+
+# Restore default jerk (for now)
+PSC_D_JERK 8.0

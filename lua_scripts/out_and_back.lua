@@ -20,7 +20,7 @@
     * OAB_TOL   sets the waypoint acceptance radius in meters (default 0.35 m)
 ]]--
 
-local PARAM_TABLE_KEY = 97
+local PARAM_TABLE_KEY = 99
 local PARAM_TABLE_PREFIX = "OAB_"
 
 assert(param:add_table(PARAM_TABLE_KEY, PARAM_TABLE_PREFIX, 4), "out_and_back: could not add param table")
