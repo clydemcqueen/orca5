@@ -11,7 +11,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription, OpaqueFunction
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
 
@@ -31,7 +31,7 @@ def launch_setup(context, *args, **kwargs):
     # Note: in orca5_1, BlueOS is configured to send 10 fps
     mav_device = 'udpin:0.0.0.0:14551'
     camera_name = 'dwe_camera'
-    gscam_config = 'udpsrc port=5601 ! application/x-rtp,media=video,clock-rate=90000,encoding-name=H264 ! rtpjitterbuffer ! rtph264depay ! h264parse ! avdec_h264 ! videoconvert'
+    gscam_config = 'udpsrc port=5601 ! application/x-rtp,media=video,clock-rate=90000,encoding-name=H264 ! rtpjitterbuffer latency=10 ! rtph264depay ! h264parse ! avdec_h264 max-threads=1 ! videoconvert'
 
     urdf_file_path = os.path.join(orca_bringup_dir, 'urdf', 'orca5_1.urdf')
     with open(urdf_file_path, 'r') as infp:
@@ -95,14 +95,15 @@ def launch_setup(context, *args, **kwargs):
                 'bag',
                 'record',
                 '--include-hidden-topics',
-                '/annotated_image',
+                # '/annotated_image',
+                '/ap/imu/experimental/data',
                 '/bridge_status',
                 '/camera_info',
                 '/camera_pose',
                 '/ekf_pose',
                 '/ekf_status_report',
                 '/heartbeat',
-                '/image_raw',
+                # '/image_raw',
                 '/rosout',
                 '/slam_delta',
                 '/slam_path',
@@ -128,6 +129,25 @@ def launch_setup(context, *args, **kwargs):
             arguments=['-d', os.path.join(orca_bringup_dir, 'rviz', 'hw.rviz')],
             condition=IfCondition(LaunchConfiguration('rviz')),
         ),
+        # Launch micro_ros_agent if DDS is enabled
+        Node(
+            package='micro_ros_agent',
+            executable='micro_ros_agent',
+            name='micro_ros_agent',
+            output='screen',
+            arguments=['udp4', '--middleware', 'dds', '--verbose', '4', '--port', '2019'],
+            condition=IfCondition(
+                PythonExpression(
+                    [
+                        "'",
+                        LaunchConfiguration('enable_dds'),
+                        "'.lower() == 'true' or '",
+                        LaunchConfiguration('mono_imu'),
+                        "'.lower() == 'true'",
+                    ]
+                )
+            ),
+        ),
         # Bring up SLAM nodes
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(orca_bringup_dir, 'launch', 'bringup.launch.py')),
@@ -136,8 +156,10 @@ def launch_setup(context, *args, **kwargs):
                 'bridge': LaunchConfiguration('bridge'),
                 'orb': LaunchConfiguration('orb'),
                 'enable_slam': LaunchConfiguration('enable_slam'),
+                'mono_imu': LaunchConfiguration('mono_imu'),
                 'mav_device': mav_device,
                 'settings_file': param_file_path,
+                'image_time_offset_sec': '-0.04',
             }.items(),
         ),
     ]
@@ -170,6 +192,16 @@ def generate_launch_description():
                 'enable_slam',
                 default_value='False',
                 description='Enable SLAM processing?',
+            ),
+            DeclareLaunchArgument(
+                'enable_dds',
+                default_value='False',
+                description='Enable ArduPilot DDS (launch micro_ros_agent)?',
+            ),
+            DeclareLaunchArgument(
+                'mono_imu',
+                default_value='False',
+                description='Use Monocular-Inertial SLAM?',
             ),
             DeclareLaunchArgument(
                 'rviz',

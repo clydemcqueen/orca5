@@ -1,7 +1,12 @@
 # Repositories required by all build targets
 repositories:
 
+  micro-ROS-Agent:
+    type: git
+    url: https://github.com/micro-ROS/micro-ROS-Agent.git
+    version: jazzy
+
   orb_slam3_ros:
     type: git
     url: https://github.com/clydemcqueen/orb_slam3_ros.git
-    version: 5f69726
+    version: 694c30e
