@@ -40,7 +40,7 @@ The MonoSlamBridge node subscribes to `/slam_status`, listens for `RANGEFINDER` 
 * delta_pose = previous_pose.inverse * current_pose
 * send delta_pose to ArduSub in a `VISION_POSITION_DELTA` MAVLink message
 
-ArduSub fuses the barometer, IMU and vision measurements into an estimated pose. 
+ArduSub fuses the barometer, IMU and vision measurements into an estimated pose.
 This is sent as `LOCAL_POSITION_NED` (x, y, z) and `ATTITUDE` (roll, pitch, yaw) MAVLink messages.
 
 MonoSlamBridge listens for `LOCAL_POSITION_NED` and `ATTITUDE` messages and publishes various ROS2 messages and transforms.
