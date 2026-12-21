@@ -45,7 +45,7 @@ class MonoSlamBridge(rclpy.node.Node):
 
     # MAVLink connection parameters
     SOURCE_SYSTEM = 200
-    SOURCE_COMPONENT = apm.MAV_COMP_ID_VISUAL_INERTIAL_ODOMETRY
+    SOURCE_COMPONENT = apm.MAV_COMP_ID_VISUAL_INERTIAL_ODOMETRY  # 197
 
     def __init__(self):
         super().__init__('slam_bridge')
@@ -164,12 +164,57 @@ class MonoSlamBridge(rclpy.node.Node):
                         self.vpe_reset_counter = (self.vpe_reset_counter + 1) % 256
         return SetParametersResult(successful=True)
 
-    def set_enable_slam(self, enable: bool):
+    def set_enable_slam(self, enable: bool) -> bool:
         """Enable or disable SLAM on orb_slam3_mono_node."""
+        if not self.mono_param_client.service_is_ready():
+            self.get_logger().warn('SLAM parameter service is not ready')
+            return False
         self.get_logger().info(f'{"Enabling" if enable else "Disabling"} SLAM')
         req = rcl_interfaces.srv.SetParameters.Request()
         req.parameters = [Parameter('enable_slam', Parameter.Type.BOOL, enable).to_parameter_msg()]
         self.mono_param_client.call_async(req)
+        return True
+
+    def send_command_ack(self, msg, result: int):
+        """Send a COMMAND_ACK back to the sender of a COMMAND_LONG."""
+        self.conn.mav.command_ack_send(
+            msg.command,
+            result,
+            0,  # progress
+            0,  # result_param2
+            msg.get_srcSystem(),
+            msg.get_srcComponent(),
+        )
+
+    def handle_command_long(self, msg):
+        """Handle incoming MAVLink COMMAND_LONG messages targeted at this component."""
+        if msg.target_system != self.SOURCE_SYSTEM or msg.target_component not in (
+            apm.MAV_COMP_ID_ALL,
+            self.SOURCE_COMPONENT,
+        ):
+            return
+
+        if msg.command != apm.MAV_CMD_USER_1:
+            if msg.target_component == self.SOURCE_COMPONENT:
+                self.get_logger().warn(f'Unsupported COMMAND_LONG command={msg.command}')
+                self.send_command_ack(msg, apm.MAV_RESULT_UNSUPPORTED)
+            return
+
+        if not math.isfinite(msg.param1):
+            self.get_logger().warn(f'Invalid MAV_CMD_USER_1 params: param1={msg.param1}')
+            self.send_command_ack(msg, apm.MAV_RESULT_DENIED)
+            return
+
+        enable_val = int(round(msg.param1))
+        if enable_val == 1:
+            accepted = self.set_enable_slam(True)
+            self.send_command_ack(msg, apm.MAV_RESULT_ACCEPTED if accepted else apm.MAV_RESULT_TEMPORARILY_REJECTED)
+        elif enable_val == 0:
+            accepted = self.set_enable_slam(False)
+            self.send_command_ack(msg, apm.MAV_RESULT_ACCEPTED if accepted else apm.MAV_RESULT_TEMPORARILY_REJECTED)
+        else:
+            self.get_logger().warn(f'Unsupported MAV_CMD_USER_1 param1={enable_val}')
+            self.send_command_ack(msg, apm.MAV_RESULT_DENIED)
 
     def set_ekf_sources(self, slam_tracking: bool):
         """
@@ -467,16 +512,8 @@ class MonoSlamBridge(rclpy.node.Node):
         now_stamp = now.to_msg()
         now_s = time_to_s(now)
 
-        # Update ArduSub state
-        self.sub.update(self.conn, now_s, self.get_logger())
-
-        # Enable / disable SLAM if requested via joystick script buttons
-        if self.sub.button2:
-            self.set_enable_slam(False)
-            self.sub.button2 = False
-        if self.sub.button3:
-            self.set_enable_slam(True)
-            self.sub.button3 = False
+        # Update ArduSub state and process incoming commands
+        self.sub.update(self.conn, now_s, self.get_logger(), on_command_long=self.handle_command_long)
 
         # Republish EKF_STATUS_REPORT
         ekf_status_msg = orca_msgs.msg.EkfStatusReport()
