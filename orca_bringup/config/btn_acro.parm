@@ -1,0 +1,36 @@
+# Joystick button assignments (orca5 acro)
+BTN0_FUNCTION    1    # A                   shift
+BTN0_SFUNCTION   1    # shift A             shift
+BTN1_FUNCTION    5    # B                   MANUAL
+BTN1_SFUNCTION   8    # shift B             POSHOLD
+BTN2_FUNCTION    7    # X                   ALT_HOLD
+BTN2_SFUNCTION   13   # shift X             SURFTRAK
+BTN3_FUNCTION    6    # Y                   STABILIZE
+BTN3_SFUNCTION   12   # shift Y             ACRO
+
+BTN4_FUNCTION    4    # View                disarm
+BTN4_SFUNCTION   0    # shift View          (Cockpit: SLAM off)
+BTN5_FUNCTION    1    # Guide               shift
+BTN5_SFUNCTION   1    # shift Guide         shift
+BTN6_FUNCTION    3    # Menu                arm
+BTN6_SFUNCTION   0    # shift Menu          (Cockpit: SLAM on)
+
+BTN7_FUNCTION    0    # LS click
+BTN7_SFUNCTION   0    # shift LS click
+BTN8_FUNCTION    0    # RS click
+BTN8_SFUNCTION   0    # shift RS click
+
+BTN9_FUNCTION    23   # LB                  mount tilt down
+BTN9_SFUNCTION   0    # shift LB
+BTN10_FUNCTION   22   # RB                  mount tilt up
+BTN10_SFUNCTION  0    # shift RB
+
+BTN11_FUNCTION   42   # D-pad Up            gain inc
+BTN12_FUNCTION   43   # D-pad Down          gain dec
+BTN13_FUNCTION   33   # D-pad Left          lights 1 dimmer
+BTN14_FUNCTION   32   # D-pad Right         lights 1 brighter
+
+BTN11_SFUNCTION  47   # shift-dpad-up       trim pitch dec
+BTN12_SFUNCTION  46   # shift-dpad-down     trim pitch inc
+BTN13_SFUNCTION  45   # shift-dpad-left     trim roll dec
+BTN14_SFUNCTION  44   # shift-dpad-right    trim roll inc
