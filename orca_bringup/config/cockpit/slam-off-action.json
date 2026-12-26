@@ -1,0 +1,72 @@
+{
+  "name": "SLAM off",
+  "messageType": "COMMAND_LONG",
+  "messageConfig": {
+    "target_system": {
+      "value": "200",
+      "type": "number",
+      "description": "System ID of target system",
+      "required": true
+    },
+    "target_component": {
+      "value": "197",
+      "type": "number",
+      "description": "Component ID of target component",
+      "required": true
+    },
+    "command": {
+      "value": "MAV_CMD_USER_1",
+      "type": "type_struct_enum",
+      "description": "Command ID",
+      "required": true
+    },
+    "confirmation": {
+      "value": 0,
+      "type": "number",
+      "description": "Confirmation value (0: first transmission, 1-255: confirmations)",
+      "required": true
+    },
+    "param1": {
+      "value": 0,
+      "type": "number",
+      "description": "Parameter 1",
+      "required": false
+    },
+    "param2": {
+      "value": 0,
+      "type": "number",
+      "description": "Parameter 2",
+      "required": false
+    },
+    "param3": {
+      "value": 0,
+      "type": "number",
+      "description": "Parameter 3",
+      "required": false
+    },
+    "param4": {
+      "value": 0,
+      "type": "number",
+      "description": "Parameter 4",
+      "required": false
+    },
+    "param5": {
+      "value": 0,
+      "type": "number",
+      "description": "Parameter 5",
+      "required": false
+    },
+    "param6": {
+      "value": 0,
+      "type": "number",
+      "description": "Parameter 6",
+      "required": false
+    },
+    "param7": {
+      "value": 0,
+      "type": "number",
+      "description": "Parameter 7",
+      "required": false
+    }
+  }
+}
